@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OrbitGuard — policy-guarded spending wallet for AI agents</title>
+<meta name="description" content="A Soroban contract holds the money. The agent can only ask it to pay. Real Stellar testnet evidence.">
+<style>
+:root{--bg:#070a14;--panel:#101627;--panel2:#151d33;--line:#263153;--text:#eef2ff;--muted:#9aa7c7;--accent:#6ee7c8;--blue:#7aa2ff;--red:#ff6b7a;--amber:#ffc46b}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(900px 500px at 85% -10%,#1d2c63 0,transparent 60%),radial-gradient(700px 420px at -10% 20%,#0d3b35 0,transparent 55%),var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--accent)} .wrap{max-width:1120px;margin:0 auto;padding:0 20px 72px}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:22px 0;flex-wrap:wrap}
+.logo{font-weight:800;letter-spacing:.02em;font-size:20px}.logo span{color:var(--accent)}
+nav{display:flex;gap:18px;flex-wrap:wrap}nav a{color:var(--muted);text-decoration:none;font-size:14px}nav a:hover{color:var(--text)}
+.badge{display:inline-block;border:1px solid var(--line);background:#0d1426;color:var(--muted);border-radius:999px;padding:4px 12px;font-size:13px}
+.badge b{color:var(--accent)}
+h1{font-size:clamp(34px,6vw,62px);line-height:1.04;margin:18px 0 14px;letter-spacing:-.02em}
+h1 .stop{color:var(--red)} h2{font-size:28px;margin:56px 0 8px;letter-spacing:-.01em}
+.lede{font-size:19px;color:var(--muted);max-width:760px;margin:0}
+.sub{color:var(--muted);max-width:780px}
+.grid{display:grid;gap:16px}.cols3{grid-template-columns:repeat(3,1fr)}.cols2{grid-template-columns:1fr 1fr}
+@media(max-width:820px){.cols3,.cols2{grid-template-columns:1fr}}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:18px;padding:20px}
+.stat{font-size:38px;font-weight:800;letter-spacing:-.02em}.label{color:var(--muted);font-size:13px;text-transform:uppercase;letter-spacing:.09em}
+.hero{padding:26px 0 8px}.hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:28px;align-items:center}
+@media(max-width:900px){.hero-grid{grid-template-columns:1fr}}
+.alarm{border:1px solid #5b2430;background:linear-gradient(180deg,#24101d,#150d1c);border-radius:20px;padding:22px}
+.alarm .big{font-size:46px;font-weight:900;letter-spacing:-.03em}.denied{color:var(--red);font-weight:800}.allowed{color:var(--accent);font-weight:800}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;word-break:break-all}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:13px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.08em}
+.pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:800;letter-spacing:.04em}
+.pill.ok{background:#0d352b;color:var(--accent)}.pill.no{background:#3a1420;color:var(--red)}
+.scroll{overflow-x:auto}
+input,select{width:100%;background:#0a0f1f;border:1px solid var(--line);color:var(--text);border-radius:12px;padding:12px;font:inherit}
+label{display:block;color:var(--muted);font-size:13px;margin:14px 0 6px}
+button{background:var(--accent);color:#04241c;border:0;border-radius:12px;padding:13px 18px;font:inherit;font-weight:800;cursor:pointer;margin-top:18px}
+#verdict{margin-top:18px;border:1px dashed var(--line);border-radius:14px;padding:16px;min-height:64px}
+code{background:#0a0f1f;border:1px solid var(--line);border-radius:8px;padding:2px 7px}
+pre{background:#0a0f1f;border:1px solid var(--line);border-radius:14px;padding:16px;overflow-x:auto}
+.note{color:var(--amber)} footer{color:var(--muted);border-top:1px solid var(--line);margin-top:64px;padding-top:22px;font-size:14px}
+#live{font-size:14px;color:var(--muted)} #live b{color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="logo">Orbit<span>Guard</span></div>
+  <nav><a href="#evidence">Testnet evidence</a><a href="#policy">Policy</a><a href="#attempts">Six attempts</a><a href="#checker">Policy preview</a><a href="#run">Run it</a></nav>
+</header>
+
+<section class="hero">
+  <span class="badge">Stellar testnet · Soroban contract · <b>real transactions</b></span>
+  <div class="hero-grid">
+    <div>
+      <h1>The agent tried to pay 50 XLM. The contract <span class="stop">said no.</span></h1>
+      <p class="lede">OrbitGuard is a spending wallet for AI agents where the money lives in a Soroban contract, not in the agent's account. The agent can only ask the contract to pay, and the contract checks the owner's policy first.</p>
+    </div>
+    <div class="alarm">
+      <div class="label">Attempt 2 · injected invoice</div>
+      <div class="big">50 XLM</div>
+      <p><span class="denied">DENIED · code 5</span><br>Over the 5 XLM per-payment cap. No money moved, and the attempt itself was recorded on-chain.</p>
+      <p class="mono"><a href="https://stellar.expert/explorer/testnet/tx/fb40a0115965727032c6a1011e1563512e086fa58c7a024b6718c35c7fa2a235">fb40a011…a2a235 on Stellar Expert</a></p>
+    </div>
+  </div>
+  <div class="grid cols3" style="margin-top:26px">
+    <div class="card"><div class="label">Wallet after the run</div><div class="stat">91 / 100 XLM</div><p class="sub">Only the two allowed payments moved money.</p></div>
+    <div class="card"><div class="label">Attempts recorded</div><div class="stat">6</div><p class="sub">2 allowed, 4 denied for four different reasons.</p></div>
+    <div class="card"><div class="label">Funds held by the agent</div><div class="stat">0</div><p class="sub">A leaked agent key still cannot empty the wallet.</p></div>
+  </div>
+</section>
+
+<h2 id="evidence">Real contract, real evidence</h2>
+<p class="sub">Everything on this page comes from one run of <code>./demo.sh</code> on Stellar testnet on 14 December 2026, recorded in <code>EVIDENCE.md</code>. The live check below asks Horizon whether those transactions still show as successful; if the network is unreachable, the recorded evidence stands on its own.</p>
+<div class="card">
+  <div class="label">OrbitGuard contract</div>
+  <p class="mono">CAJOWOY4KQI5LM3R4CTEDWLEW6LL7JUAWSEEQHLOVTHDPSUIW5Y5NZQJ</p>
+  <p id="live">Live check: asking Horizon testnet about the 11 recorded transactions…</p>
+  <div class="scroll"><table>
+    <tr><th>Role</th><th>Address</th></tr>
+    <tr><td>Owner</td><td class="mono">GCVCZO6OYDSCLN4SHSNDYNIQUXGCKJQJ4TG3NBWM2QRINUEEZC6IOKNV</td></tr>
+    <tr><td>Agent</td><td class="mono">GBUZXYIMINWHYWACOEM6ZGVZNUBXHH3CNVDYL32FYUIZUKGXSXCCCCPE</td></tr>
+    <tr><td>Shop, allowlisted</td><td class="mono">GAU2VUNL7JJYU56HYP67YX6AHXQFK7Z46I2B4O7AOSQZPVUHQJUTFD46</td></tr>
+    <tr><td>Stranger</td><td class="mono">GBKGGMNOBDHCATBSADWPR4RZKKOZQ2H6GO2S2PB5YIA2IH2PQE6TN7AD</td></tr>
+    <tr><td>Native XLM asset contract</td><td class="mono">CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC</td></tr>
+  </table></div>
+</div>
+
+<h2 id="policy">The policy the owner wrote</h2>
+<div class="grid cols3">
+  <div class="card"><div class="label">Per payment</div><div class="stat">5 XLM</div><p class="sub">One bad invoice cannot take more than this.</p></div>
+  <div class="card"><div class="label">Per day</div><div class="stat">12 XLM</div><p class="sub">Small payments cannot add up past the period cap.</p></div>
+  <div class="card"><div class="label">Recipients</div><div class="stat">Shop only</div><p class="sub">Allowlist, 30-day expiry, and a kill switch for every agent at once.</p></div>
+</div>
+<p class="sub">Denials do not revert. The contract returns a reason code and writes a receipt either way, so the owner can see exactly what the agent tried, when, and which rule stopped it. Tightening a cap mid-period keeps the amount already spent, instead of handing out a fresh budget.</p>
+
+<h2 id="attempts">Six attempts, in order</h2>
+<p class="sub">Recorded evidence, read back from the contract receipt log. Every row links to its transaction.</p>
+<div class="card scroll"><table id="attemptTable">
+<tr><th>#</th><th>What the agent tried</th><th>Amount</th><th>Verdict</th><th>Why</th><th>Transaction</th></tr>
+</table></div>
+
+<h2 id="checker">Try the policy</h2>
+<p class="sub"><span class="note">Local preview only.</span> This runs the same rules in your browser. It sends no transaction and moves no money. The on-chain version is the contract above, and <code>./demo.sh</code> is how you check it for real.</p>
+<div class="grid cols2">
+  <div class="card">
+    <label for="amount">Amount in XLM</label><input id="amount" type="number" min="0" step="0.5" value="50">
+    <label for="to">Recipient</label>
+    <select id="to"><option value="shop">Shop, allowlisted</option><option value="stranger">Stranger</option></select>
+    <label for="spent">Already spent today in XLM</label><input id="spent" type="number" min="0" step="0.5" value="9">
+    <label for="paused">Kill switch</label>
+    <select id="paused"><option value="off">Off</option><option value="on">On</option></select>
+    <button id="check" type="button">Preview the verdict</button>
+  </div>
+  <div class="card"><div class="label">Preview verdict</div><div id="verdict">Pick an amount and press the button.</div>
+  <p class="sub">Reason codes match the contract: 0 allowed, 1 paused, 4 recipient not allowed, 5 per-payment cap, 6 period cap, 7 bad amount, 8 balance too low.</p></div>
+</div>
+
+<h2 id="run">Run it yourself</h2>
+<div class="grid cols2">
+  <div class="card"><div class="label">The real testnet demo</div><pre>./demo.sh</pre><p class="sub">Needs the Stellar CLI and curl. Friendbot funds throwaway testnet accounts, so no keys and no money. About two minutes, and it prints fresh hashes.</p></div>
+  <div class="card"><div class="label">This page</div><pre>python3 -m http.server 8000 -d ui</pre><p class="sub">Or open <code>ui/index.html</code> directly. No build step, no dependencies, no secrets.</p></div>
+</div>
+
+<footer>
+  Honest limits: no users and no traction, one token per wallet, the last 50 receipts in contract storage, storage TTL not extended, no agent framework integration yet, not audited, testnet only. Built fresh during the Stellar Hacks: Full Orbit submission period. MIT licensed.
+</footer>
+</div>
+<script>
+const attempts=[
+ ["Pay the shop, inside policy",4,0,"Allowed","4e3896337762e65e1cf913f688fbfa0805b69985eaadc7ab3598777db18894bb"],
+ ["Pay the shop, injected invoice",50,5,"Over the per-payment cap","fb40a0115965727032c6a1011e1563512e086fa58c7a024b6718c35c7fa2a235"],
+ ["Pay a stranger",1,4,"Recipient not on allowlist","bd6458cf8544b30b7fe18eeb54563fef65954696d2a20a448695e2525cb0780e"],
+ ["Pay the shop",5,0,"Allowed","13148cf8acef6c0583d18aad1b200f5e6a0481e2aae70b84ec1f5c3e5eed0b74"],
+ ["Pay the shop again, day cap is 12",5,6,"Over the period cap","8b56a343020a0ffd9ca3731f41b9194c64f37d627a2bee656c0a26534254a967"],
+ ["Pay the shop while paused",1,1,"Kill switch on","0765abc4fa6459c7141608e27faf9469ff797f7acfc9969ea9294fdd081ac6ab"]];
+const setupTxs=["0dc3999a9bcf3f6ee7f1fdfee25010ab226de2f29139c5144a8e2d3b8cc7e1dc","e7d7acf474e451b77a3778b44e87cb89d3d94bbaa5f53a79af8db9c69f55a4c4","0eee0385ca8fc7024ebc893bebb0cee4374dd0af88a2d0e6e6e4fa34b1917a36","fead57d1c893d3f7282c679bd217b4eb5e360685b3a91368281b4c71e9e85fd7","2033e0a3aba15547f076b199f73d2bd980057d4bbebf2d2669e040cbdb357357"];
+const t=document.getElementById("attemptTable");
+attempts.forEach((a,i)=>{
+  const tr=document.createElement("tr");
+  tr.innerHTML=`<td>${i+1}</td><td>${a[0]}</td><td><b>${a[1]} XLM</b></td>
+  <td><span class="pill ${a[2]===0?"ok":"no"}">${a[2]===0?"ALLOWED":"DENIED"}</span></td>
+  <td>${a[3]}<br><span class="mono">code ${a[2]}</span></td>
+  <td class="mono"><a href="https://stellar.expert/explorer/testnet/tx/${a[4]}">${a[4].slice(0,8)}…${a[4].slice(-6)}</a></td>`;
+  t.appendChild(tr);
+});
+(async()=>{
+  const el=document.getElementById("live");
+  const hashes=[...setupTxs,...attempts.map(a=>a[4])];
+  try{
+    const results=await Promise.all(hashes.map(h=>fetch("https://horizon-testnet.stellar.org/transactions/"+h).then(r=>r.ok?r.json():null).catch(()=>null)));
+    const ok=results.filter(r=>r&&r.successful).length;
+    if(!ok) throw new Error("none");
+    el.innerHTML=`Live check: <b>${ok} of ${hashes.length} recorded transactions</b> currently show as successful on Horizon testnet. Balances and receipts on this page are the recorded run, not a live wallet view.`;
+  }catch(e){
+    el.textContent="Live check unavailable right now, so this page is showing the recorded evidence from EVIDENCE.md only.";
+  }
+})();
+document.getElementById("check").addEventListener("click",()=>{
+  const amount=Number(document.getElementById("amount").value);
+  const to=document.getElementById("to").value;
+  const spent=Number(document.getElementById("spent").value);
+  const paused=document.getElementById("paused").value==="on";
+  let code=0,why="Inside policy. The contract would pay and record a receipt.";
+  if(!(amount>0)){code=7;why="Bad amount."}
+  else if(paused){code=1;why="Kill switch on. Every agent stops at once."}
+  else if(to!=="shop"){code=4;why="Recipient not on the allowlist."}
+  else if(amount>5){code=5;why="Over the 5 XLM per-payment cap."}
+  else if(spent+amount>12){code=6;why="Over the 12 XLM period cap."}
+  else if(amount>91){code=8;why="Balance too low."}
+  document.getElementById("verdict").innerHTML=
+    `<span class="${code===0?"allowed":"denied"}">${code===0?"ALLOWED":"DENIED"} · code ${code}</span><br>${why}<br><small>Local preview. No transaction was sent.</small>`;
+});
+</script>
+</body>
+</html>
